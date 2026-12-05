@@ -3,7 +3,6 @@ import express from "express";
 import cors from "cors";
 import nodemailer from "nodemailer";
 
-
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -11,87 +10,72 @@ app.use(cors());
 app.use(express.json());
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
   auth: {
     user: process.env.GMAIL_USER,
     pass: process.env.GMAIL_APP_PASSWORD,
   },
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 15000,
 });
 
-// Verify SMTP connection on startup
-transporter.verify((err) => {
-  if (err) {
-    console.error("SMTP transporter verification failed:", err.message);
-  } else {
-    console.log("Mail server ready to send solar quote leads.");
-  }
-});
-
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", service: "sumukha-enterprise-api" });
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", service: "Sumukha Enterprise Solar API" });
 });
 
 app.post("/api/solar-quote", async (req, res) => {
-  const {
-    name,
-    phone,
-    email,
-    city,
-    propertyType,
-    monthlyBill,
-    estimatedKw,
-  } = req.body;
+  const { name, phone, email, city, propertyType, monthlyBill, estimatedKw } =
+    req.body || {};
 
   if (!name || !phone) {
-    return res.status(400).json({
-      error: "Name and phone number are required.",
-    });
+    return res
+      .status(400)
+      .json({ error: "Name and mobile number are required." });
   }
 
-  const targetEmail = process.env.RECEIVER_EMAIL || process.env.GMAIL_USER;
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+    console.error("Missing GMAIL_USER or GMAIL_APP_PASSWORD in environment.");
+    return res
+      .status(500)
+      .json({ error: "Email service is not configured on the server." });
+  }
+
+  const receiver = process.env.RECEIVER_EMAIL || process.env.GMAIL_USER;
 
   try {
     await transporter.sendMail({
       from: `"Sumukha Enterprise Website" <${process.env.GMAIL_USER}>`,
-      to: targetEmail,
-      replyTo: email || process.env.GMAIL_USER,
-      subject: `New Solar Site Survey Lead: ${name} (${estimatedKw || "Custom kW"})`,
-      text: [
-        `New Rooftop Solar Lead — Sumukha Enterprise`,
-        `------------------------------------------`,
-        `Name: ${name}`,
-        `Phone / WhatsApp: ${phone}`,
-        `Email: ${email || "Not provided"}`,
-        `City / Locality: ${city || "Not provided"}`,
-        `Property Type: ${propertyType || "Residential"}`,
-        `Monthly Bill: ₹${monthlyBill || "Not specified"}`,
-        `Estimated System Size: ${estimatedKw || "Not specified"}`,
-      ].join("\n"),
+      to: receiver,
+      replyTo: email || undefined,
+      subject: `☀️ New Solar Quote Lead: ${name} (${estimatedKw || "Custom"})`,
       html: `
-        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #0f172a;">
-          <h2 style="color: #0b57b7; margin-bottom: 8px;">New Solar Quote Request — Sumukha Enterprise</h2>
-          <table cellpadding="6" cellspacing="0" style="border-collapse: collapse; width: 100%; max-width: 520px;">
-            <tr><td><strong>Name:</strong></td><td>${name}</td></tr>
-            <tr><td><strong>Phone / WhatsApp:</strong></td><td>${phone}</td></tr>
-            <tr><td><strong>Email:</strong></td><td>${email || "Not provided"}</td></tr>
-            <tr><td><strong>City / Locality:</strong></td><td>${city || "Not provided"}</td></tr>
-            <tr><td><strong>Property Type:</strong></td><td>${propertyType || "Residential"}</td></tr>
-            <tr><td><strong>Monthly Bill:</strong></td><td>₹${monthlyBill || "Not specified"}</td></tr>
-            <tr><td><strong>Estimated Size:</strong></td><td>${estimatedKw || "Not specified"}</td></tr>
+        <div style="font-family: Arial, sans-serif; max-width: 560px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px;">
+          <h2 style="color: #0c1b33; margin-top: 0;">New Rooftop Solar Survey Request</h2>
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr><td style="padding: 8px 0; color: #64748b;"><strong>Customer Name:</strong></td><td>${name}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;"><strong>Mobile / WhatsApp:</strong></td><td>${phone}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;"><strong>City / Location:</strong></td><td>${city || "Not specified"}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;"><strong>Email:</strong></td><td>${email || "Not provided"}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;"><strong>Property Type:</strong></td><td>${propertyType || "Residential"}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;"><strong>Avg. Monthly Bill:</strong></td><td>${monthlyBill || "N/A"}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;"><strong>Estimated System:</strong></td><td><strong>${estimatedKw || "N/A"}</strong></td></tr>
           </table>
         </div>
       `,
     });
 
-    return res.status(200).json({ success: true, message: "Quote sent" });
+    return res.status(200).json({ success: true, message: "Quote request sent!" });
   } catch (error) {
-    console.error("Failed to send solar quote email:", error);
-    return res.status(500).json({
-      error: "Failed to send email notification.",
+    console.error("Nodemailer send error:", error);
+    return res.status(502).json({
+      error: `Email delivery failed (${error.code || "SMTP_ERROR"}). Please verify Render Gmail credentials.`,
     });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`Sumukha Enterprise server running on http://localhost:${PORT}`);
+  console.log(`Sumukha Enterprise API running on port ${PORT}`);
 });

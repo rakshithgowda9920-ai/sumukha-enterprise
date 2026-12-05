@@ -1,638 +1,634 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Sun,
-  Zap,
-  ShieldCheck,
-  Calculator,
-  Building2,
-  Home,
-  BatteryCharging,
-  CheckCircle2,
-  ArrowRight,
-  PhoneCall,
-  X,
-  ClipboardCheck,
-  Compass,
-  Wrench,
-  Gauge,
-} from "lucide-react";
-import sumukhaLogo from "./assets/sumukha-logo.jpg";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
 
 const SOLUTIONS = [
   {
-    id: "residential",
-    icon: <Home size={26} />,
     tag: "PM SURYA GHAR ELIGIBLE",
-    title: "Residential On-Grid Rooftop Solar",
-    capacity: "2 kW – 10 kW",
-    description:
-      "Slash up to 90% of your monthly home electricity bill with high-efficiency monocrystalline TOPCon panels, net-metering support, and subsidy documentation.",
-    highlights: [
-      "Up to ₹78,000 Govt. Subsidy Assistance",
-      "25-Year Linear Performance Warranty",
-      "Zero-Hassle BESCOM / DISCOM Net Metering",
-    ],
+    title: "Residential Rooftop Solar",
+    desc: "High-efficiency monocrystalline TOPCon & bifacial panels tailored for independent homes, villas, and apartment complexes with up to ₹78,000 central subsidy.",
+    points: ["3 kW to 15 kW On-Grid Systems", "Net Metering & DISCOM Approval", "25-Year Linear Performance Warranty"],
   },
   {
-    id: "commercial",
-    icon: <Building2 size={26} />,
-    tag: "FAST 3–4 YR PAYBACK",
-    title: "Commercial & Industrial Solar",
-    capacity: "15 kW – 500+ kW",
-    description:
-      "Turn idle factory, hospital, apartment, or office roof space into a predictable energy asset with accelerated depreciation benefits and remote monitoring.",
-    highlights: [
-      "Custom Elevated / Tin-Shed Mounting",
-      "Real-Time Mobile App Generation Tracking",
-      "Tax Depreciation & Lower Operating Costs",
-    ],
+    tag: "ACCELERATED DEPRECIATION",
+    title: "Commercial & Industrial EPC",
+    desc: "Turn idle factory, warehouse, school, and hospital rooftops into high-ROI captive power plants with 3–4 year payback periods.",
+    points: ["25 kW to 1 MW+ Turnkey Execution", "3D PVsyst Shadow & Yield Simulation", "Zero-Export & Net-Metering Ready"],
   },
   {
-    id: "hybrid",
-    icon: <BatteryCharging size={26} />,
-    tag: "24/7 POWER BACKUP",
-    title: "Hybrid Solar + Lithium Storage",
-    capacity: "3 kW – 25 kW",
-    description:
-      "Combine daytime solar savings with instant lithium battery backup so power cuts never interrupt your home office, appliances, or clinic.",
-    highlights: [
-      "Seamless <10ms Auto-Switchover",
-      "LiFePO4 Long-Life Battery Banks",
-      "Exports Excess Power to Grid",
-    ],
+    tag: "UNINTERRUPTED POWER",
+    title: "Hybrid & Lithium Storage",
+    desc: "Seamless solar + LiFePO4 battery backup systems engineered to eliminate diesel generator dependency during grid outages.",
+    points: ["Auto-Switchover < 10ms", "Smart App Energy Monitoring", "10-Year Lithium Battery Life"],
   },
 ];
 
 const PROCESS_STEPS = [
   {
-    num: "01",
-    icon: <Compass size={22} />,
-    title: "Free Rooftop Survey",
-    desc: "Our engineer visits your site to inspect roof area, structural strength, and electrical load.",
+    step: "01",
+    title: "Free 3D Rooftop Audit",
+    desc: "Our engineers visit your site, measure shadow-free area, and model exact sun-path generation.",
   },
   {
-    num: "02",
-    icon: <Calculator size={22} />,
-    title: "3D Shadow Design & Proposal",
-    desc: "We model sun-path shading and share a transparent bill-of-materials with exact ROI numbers.",
+    step: "02",
+    title: "Custom Proposal & Subsidy",
+    desc: "Transparent BOM with Tier-1 panels/inverters, ROI breakdown, and PM Surya Ghar portal registration.",
   },
   {
-    num: "03",
-    icon: <Wrench size={22} />,
+    step: "03",
     title: "Precision Installation",
-    desc: "MNRE-approved panels, wind-resistant galvanized structures, and neat DC/AC cabling.",
+    desc: "Hot-dip galvanized wind-rated mounting structures installed with zero roof leakage.",
   },
   {
-    num: "04",
-    icon: <Gauge size={22} />,
+    step: "04",
     title: "Net Metering & Commissioning",
-    desc: "Complete DISCOM inspection, bi-directional meter sync, and live mobile monitoring setup.",
+    desc: "Complete CEIG/DISCOM inspection, bi-directional meter sync, and live mobile app handover.",
   },
 ];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.65, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] },
-  }),
-};
-
 export default function SolarHome() {
+  const [segment, setSegment] = useState("residential");
   const [monthlyBill, setMonthlyBill] = useState(4500);
-  const [propertyCategory, setPropertyCategory] = useState("Residential");
-  const [showModal, setShowModal] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const recommendedKw = Math.max(1, Math.round(monthlyBill / 1100));
-  const roofAreaSqFt = recommendedKw * 95;
-  const annualSavings = Math.round(recommendedKw * 1200 * 12);
-  const subsidyAmount =
-    propertyCategory === "Residential"
-      ? recommendedKw === 1
-        ? 30000
-        : recommendedKw === 2
-        ? 60000
-        : 78000
-      : 0;
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
     email: "",
-    city: "Bengaluru",
-    propertyType: "Residential",
-    monthlyBill: "4500",
-    estimatedKw: "4 kW",
+    city: "",
+    propertyType: "Residential Home",
+    monthlyBill: "₹4,500",
   });
 
-  const openQuoteModal = (presetType = propertyCategory) => {
+  const [submitting, setSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState({ type: "", message: "" });
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Wake up Render free-tier backend silently when page loads
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/api/health`).catch(() => {});
+  }, []);
+
+  // Solar Estimator Calculations
+  const tariff = segment === "residential" ? 7.5 : 9.2;
+  const unitsPerMonth = monthlyBill / tariff;
+  const rawKw = unitsPerMonth / 120;
+  const systemKw = Math.max(1, Math.round(rawKw));
+  const roofAreaSqFt = systemKw * 95;
+  const annualSavings = Math.round(systemKw * 120 * 12 * tariff * 0.9);
+
+  let subsidy = 0;
+  if (segment === "residential") {
+    if (systemKw === 1) subsidy = 30000;
+    else if (systemKw === 2) subsidy = 60000;
+    else subsidy = 78000;
+  }
+
+  const openQuoteModal = (preselectedType) => {
+    setSubmitStatus({ type: "", message: "" });
     setFormData((prev) => ({
       ...prev,
-      propertyType: presetType,
-      monthlyBill: String(monthlyBill),
-      estimatedKw: `${recommendedKw} kW`,
+      propertyType:
+        preselectedType ||
+        (segment === "residential" ? "Residential Home" : "Commercial / Industrial"),
+      monthlyBill: `₹${monthlyBill.toLocaleString("en-IN")}`,
     }));
-    setSubmitted(false);
-    setShowModal(true);
+    setIsModalOpen(true);
   };
 
-  const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleQuoteSubmit = async (e) => {
     e.preventDefault();
-    setIsSending(true);
+    setSubmitStatus({ type: "", message: "" });
+
+    const cleanPhone = formData.phone.replace(/\D/g, "");
+    if (!formData.name.trim() || cleanPhone.length < 10) {
+      setSubmitStatus({
+        type: "error",
+        message: "Please enter your full name and a valid 10-digit mobile number.",
+      });
+      return;
+    }
+
+    setSubmitting(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 35000);
+
     try {
       const response = await fetch(`${API_BASE_URL}/api/solar-quote`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        signal: controller.signal,
+        body: JSON.stringify({
+          ...formData,
+          phone: cleanPhone,
+          estimatedKw: `${systemKw} kW`,
+        }),
       });
-      if (response.ok) {
-        setSubmitted(true);
-      } else {
-        alert("Unable to submit quote request. Please check your details.");
+
+      clearTimeout(timeoutId);
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Server could not send the email right now. Please try again."
+        );
       }
-    } catch (error) {
-      console.error("Solar quote submit error:", error);
-      alert("Server connection error. Please try again shortly.");
+
+      setSubmitStatus({
+        type: "success",
+        message:
+          "Thank you! Your rooftop survey request is confirmed. Our solar engineer will call you within 24 hours.",
+      });
+      setFormData({
+        name: "",
+        phone: "",
+        email: "",
+        city: "",
+        propertyType: "Residential Home",
+        monthlyBill: `₹${monthlyBill.toLocaleString("en-IN")}`,
+      });
+    } catch (err) {
+      clearTimeout(timeoutId);
+      const isTimeout = err.name === "AbortError";
+      setSubmitStatus({
+        type: "error",
+        message: isTimeout
+          ? "Server took too long to respond (waking up). Please click Submit once more."
+          : err.message || "Unable to submit quote request. Please try again.",
+      });
     } finally {
-      setIsSending(false);
+      setSubmitting(false);
     }
   };
 
+  const scrollToCalculator = () => {
+    document.getElementById("calculator")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
-    <div className="solar-app">
-      {/* --- STICKY NAVBAR WITH SUMUKHA LOGO --- */}
-      <motion.nav
-        initial={{ y: -70, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7 }}
-        className="solar-nav"
-      >
-        <a href="#top" className="solar-brand">
-          <img
-            src={sumukhaLogo}
-            alt="Sumukha Enterprise Logo"
-            className="sumukha-logo-img"
-          />
-          <div>
-            <strong>SUMUKHA</strong>
-            <small>ENTERPRISE</small>
-          </div>
-        </a>
+    <div className="se-page">
+      {/* Sticky Solid-Glass Navbar */}
+      <header className={`se-navbar ${scrolled ? "se-navbar--scrolled" : ""}`}>
+        <div className="se-container se-navbar__inner">
+          <a href="#" className="se-brand" aria-label="Sumukha Enterprise Home">
+            <img
+              src="/logo.png"
+              alt="Sumukha Enterprise"
+              className="se-brand__logo"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+            />
+            <div className="se-brand__text">
+              <span className="se-brand__name">SUMUKHA</span>
+              <span className="se-brand__sub">ENTERPRISE</span>
+            </div>
+          </a>
 
-        <div className="solar-nav-links">
-          <a href="#calculator">Savings Calculator</a>
-          <a href="#solutions">Solutions</a>
-          <a href="#process">How It Works</a>
-          <a href="#why-us">Why Sumukha</a>
+          <nav className="se-nav-links">
+            <a href="#calculator">Calculator</a>
+            <a href="#solutions">Solutions</a>
+            <a href="#process">How It Works</a>
+          </nav>
+
+          <button
+            type="button"
+            className="se-btn se-btn--primary se-nav-cta"
+            onClick={() => openQuoteModal()}
+          >
+            <span>Free Site Survey</span>
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
+      </header>
 
-        <button
-          type="button"
-          className="btn-solar-primary"
-          onClick={() => openQuoteModal()}
-        >
-          <span>Free Site Survey</span>
-          <ArrowRight size={16} />
-        </button>
-      </motion.nav>
-
-      {/* --- FULL-SCREEN LIVE SOLAR VIDEO HERO --- */}
-      <header id="top" className="solar-hero-video-wrap">
-     
-        <div className="hero-video-overlay" aria-hidden="true" />
-
-        <div className="solar-hero-content">
-          <div className="solar-hero-copy">
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={0}
-              className="hero-pill"
-            >
-              <Sun size={14} />
+      {/* Hero Section */}
+      <main>
+        <section className="se-hero">
+          <div className="se-hero__glow" aria-hidden="true" />
+          <div className="se-container se-hero__inner">
+            <div className="se-badge">
+              <span className="se-badge__dot">☀</span>
               <span>MNRE & DISCOM CERTIFIED ROOFTOP SOLAR EPC</span>
-            </motion.div>
+            </div>
 
-            <motion.h1
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={1}
-              className="hero-main-title"
-            >
-              <span className="hero-white-line">
-                Turn Your Rooftop Into a{" "}
-              </span>
-              <span className="solar-gradient-text">
-                25-Year Power Plant.
-              </span>
-            </motion.h1>
+            <h1 className="se-hero__title">
+              Turn Your Rooftop Into a{" "}
+              <span className="se-text-accent">25-Year Power Plant.</span>
+            </h1>
 
-            <motion.p
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={2}
-              className="solar-hero-sub"
-            >
+            <p className="se-hero__subtitle">
               Sumukha Enterprise engineers high-yield residential and commercial
-              rooftop solar systems—handling 3D shadow design, subsidy
-              paperwork, installation, and net metering end-to-end.
-            </motion.p>
+              rooftop solar systems—handling 3D shadow design, subsidy paperwork,
+              installation, and net metering end-to-end.
+            </p>
 
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={3}
-              className="solar-hero-actions"
-            >
+            <div className="se-hero__actions">
               <button
                 type="button"
-                className="btn-solar-primary lg"
+                className="se-btn se-btn--primary se-btn--lg"
                 onClick={() => openQuoteModal()}
               >
                 Get Free Solar Quote
               </button>
-              <a href="#calculator" className="btn-solar-outline lg">
+              <button
+                type="button"
+                className="se-btn se-btn--outline se-btn--lg"
+                onClick={scrollToCalculator}
+              >
                 Calculate My Savings
-              </a>
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={4}
-              className="solar-trust-row"
-            >
-              <div>
-                <strong>25 Yrs</strong>
-                <span>Panel Output Warranty</span>
-              </div>
-              <div>
-                <strong>Up to 90%</strong>
-                <span>Monthly Bill Reduction</span>
-              </div>
-              <div>
-                <strong>₹78,000</strong>
-                <span>Max Home Subsidy</span>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </header>
-
-      {/* --- INTERACTIVE SOLAR SAVINGS CALCULATOR --- */}
-      <section id="calculator" className="solar-section">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.65 }}
-          className="calculator-shell"
-        >
-          <div className="calc-controls">
-            <span className="eyebrow-tag">INSTANT SOLAR ESTIMATOR</span>
-            <h2>Calculate Your Rooftop Potential</h2>
-            <p className="muted-copy">
-              Adjust your average monthly electricity bill to estimate the ideal
-              solar plant size, roof space, and annual savings.
-            </p>
-
-            <div className="segment-switch">
-              {["Residential", "Commercial"].map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => setPropertyCategory(type)}
-                  className={
-                    propertyCategory === type
-                      ? "segment-btn active"
-                      : "segment-btn"
-                  }
-                >
-                  {type}
-                </button>
-              ))}
-            </div>
-
-            <div className="slider-box">
-              <div className="slider-header">
-                <span>Average Monthly Electricity Bill</span>
-                <strong>₹{monthlyBill.toLocaleString("en-IN")}</strong>
-              </div>
-              <input
-                type="range"
-                min="1500"
-                max="35000"
-                step="500"
-                value={monthlyBill}
-                onChange={(e) => setMonthlyBill(Number(e.target.value))}
-                className="solar-range"
-              />
-              <div className="slider-limits">
-                <span>₹1,500</span>
-                <span>₹35,000+</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="calc-results-card">
-            <div className="result-highlight">
-              <span>Recommended System Size</span>
-              <strong>{recommendedKw} kW</strong>
-              <small>Shadow-Free Roof Needed: ~{roofAreaSqFt} sq.ft</small>
-            </div>
-
-            <div className="result-metrics-grid">
-              <div className="metric-tile">
-                <span>Est. Annual Savings</span>
-                <strong>₹{annualSavings.toLocaleString("en-IN")}</strong>
-              </div>
-              <div className="metric-tile">
-                <span>
-                  {propertyCategory === "Residential"
-                    ? "Est. Govt. Subsidy"
-                    : "Payback Period"}
-                </span>
-                <strong>
-                  {propertyCategory === "Residential"
-                    ? `₹${subsidyAmount.toLocaleString("en-IN")}`
-                    : "3.2 Years"}
-                </strong>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="btn-solar-primary full"
-              onClick={() => openQuoteModal(propertyCategory)}
-            >
-              <span>Lock This {recommendedKw} kW Quote & Book Survey</span>
-              <ArrowRight size={16} />
-            </button>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* --- SOLAR SOLUTIONS --- */}
-      <section id="solutions" className="solar-section">
-        <div className="section-header-center">
-          <span className="eyebrow-tag">TAILORED SOLAR EPC</span>
-          <h2>Clean Energy Systems Built for Every Roof</h2>
-        </div>
-
-        <div className="solutions-grid">
-          {SOLUTIONS.map((item, idx) => (
-            <motion.article
-              key={item.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: idx * 0.12 }}
-              whileHover={{ y: -6 }}
-              className="solution-card"
-            >
-              <div className="solution-card-top">
-                <span className="solution-icon">{item.icon}</span>
-                <span className="solution-badge">{item.tag}</span>
-              </div>
-              <span className="capacity-label">{item.capacity}</span>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-              <ul className="solution-list">
-                {item.highlights.map((point) => (
-                  <li key={point}>
-                    <CheckCircle2 size={16} />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                className="solution-cta-link"
-                onClick={() =>
-                  openQuoteModal(
-                    item.id === "commercial" ? "Commercial" : "Residential"
-                  )
-                }
-              >
-                <span>Request Proposal</span>
-                <ArrowRight size={15} />
               </button>
-            </motion.article>
-          ))}
-        </div>
-      </section>
+            </div>
 
-      {/* --- 4-STEP INSTALLATION PROCESS --- */}
-      <section id="process" className="solar-section alt-surface">
-        <div className="section-header-center">
-          <span className="eyebrow-tag">SEAMLESS EXECUTION</span>
-          <h2>From Site Visit to Live Solar Power</h2>
-        </div>
-
-        <div className="process-4grid">
-          {PROCESS_STEPS.map((step, idx) => (
-            <motion.div
-              key={step.num}
-              initial={{ opacity: 0, y: 26 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: idx * 0.1 }}
-              className="process-step-card"
-            >
-              <div className="step-head">
-                <span className="step-number">{step.num}</span>
-                <span className="step-badge">{step.icon}</span>
+            {/* Balanced 3-Column Metrics Strip */}
+            <div className="se-stats">
+              <div className="se-stat-card">
+                <strong className="se-stat-card__value">25 Yrs</strong>
+                <span className="se-stat-card__label">Panel Output Warranty</span>
               </div>
-              <h3>{step.title}</h3>
-              <p>{step.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* --- WHY SUMUKHA ENTERPRISE --- */}
-      <section id="why-us" className="solar-section">
-        <div className="why-banner">
-          <div>
-            <span className="eyebrow-tag">WHY SUMUKHA ENTERPRISE</span>
-            <h2>Engineered for Safety, Output & Zero Paperwork Stress</h2>
-            <p className="muted-copy">
-              Every installation uses hot-dip galvanized wind-rated structures,
-              weatherproof MC4 connectors, surge protection devices (SPD), and
-              dedicated copper earthing pits.
-            </p>
-          </div>
-          <div className="why-checks">
-            <div className="why-item">
-              <ClipboardCheck size={20} />
-              <span>Complete PM Surya Ghar & DISCOM Liaisoning</span>
-            </div>
-            <div className="why-item">
-              <ShieldCheck size={20} />
-              <span>120+ km/h Wind-Load Certified Mounting Structures</span>
-            </div>
-            <div className="why-item">
-              <Zap size={20} />
-              <span>Dedicated After-Sales Maintenance & Health Checks</span>
+              <div className="se-stat-card">
+                <strong className="se-stat-card__value">Up to 90%</strong>
+                <span className="se-stat-card__label">Monthly Bill Reduction</span>
+              </div>
+              <div className="se-stat-card">
+                <strong className="se-stat-card__value">₹78,000</strong>
+                <span className="se-stat-card__label">Max Home Subsidy</span>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* --- FOOTER --- */}
-      <footer className="solar-footer">
-        <div className="footer-cta">
-          <h2>Ready to Cut Your Electricity Bills with Sumukha Enterprise?</h2>
-          <p>
-            Book a free rooftop assessment and receive a customized 3D solar
-            layout & subsidy breakdown.
-          </p>
-          <button
-            type="button"
-            className="btn-solar-primary lg"
-            onClick={() => openQuoteModal()}
-          >
-            <PhoneCall size={18} />
-            <span>Schedule Free Rooftop Visit</span>
-          </button>
-        </div>
-        <div className="footer-meta">
-          <span>
-            © {new Date().getFullYear()} Sumukha Enterprise. All Rights Reserved.
-          </span>
-          <span>Rooftop Solar EPC · Net Metering · Clean Energy</span>
-        </div>
-      </footer>
+        {/* Instant Solar Estimator */}
+        <section id="calculator" className="se-section">
+          <div className="se-container">
+            <div className="se-calc-wrapper">
+              <div className="se-section-head">
+                <span className="se-eyebrow">INSTANT SOLAR ESTIMATOR</span>
+                <h2 className="se-section-title">
+                  Calculate Your Rooftop Potential
+                </h2>
+                <p className="se-section-desc">
+                  Adjust your average monthly electricity bill to estimate the
+                  ideal solar plant size, roof space, and annual savings.
+                </p>
 
-      {/* --- FREE QUOTE / SITE SURVEY MODAL --- */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="solar-modal-backdrop"
-            onClick={() => setShowModal(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 30, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 20, scale: 0.96 }}
-              transition={{ duration: 0.3 }}
-              className="solar-modal-box"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                className="modal-close-icon"
-                onClick={() => setShowModal(false)}
-              >
-                <X size={20} />
-              </button>
+                <div className="se-toggle" role="tablist" aria-label="Property segment">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={segment === "residential"}
+                    className={`se-toggle__btn ${
+                      segment === "residential" ? "is-active" : ""
+                    }`}
+                    onClick={() => setSegment("residential")}
+                  >
+                    Residential
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={segment === "commercial"}
+                    className={`se-toggle__btn ${
+                      segment === "commercial" ? "is-active" : ""
+                    }`}
+                    onClick={() => setSegment("commercial")}
+                  >
+                    Commercial
+                  </button>
+                </div>
+              </div>
 
-              {!submitted ? (
-                <form onSubmit={handleSubmit} className="solar-quote-form">
-                  <span className="eyebrow-tag">SUMUKHA ENTERPRISE</span>
-                  <h3>Book Your Free Rooftop Survey</h3>
+              <div className="se-calc-grid">
+                {/* Left: Slider Control */}
+                <div className="se-calc-control">
+                  <div className="se-calc-control__top">
+                    <span className="se-calc-control__label">
+                      Average Monthly Electricity Bill
+                    </span>
+                    <span className="se-calc-control__amount">
+                      ₹{monthlyBill.toLocaleString("en-IN")}
+                    </span>
+                  </div>
 
                   <input
-                    type="text"
-                    name="name"
-                    placeholder="Your Full Name *"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
+                    type="range"
+                    min="1500"
+                    max="35000"
+                    step="500"
+                    value={monthlyBill}
+                    onChange={(e) => setMonthlyBill(Number(e.target.value))}
+                    className="se-slider"
+                    aria-label="Average Monthly Electricity Bill"
                   />
-                  <input
-                    type="tel"
-                    name="phone"
-                    placeholder="Phone / WhatsApp Number *"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    required
-                  />
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Email Address (Optional)"
-                    value={formData.email}
-                    onChange={handleChange}
-                  />
-                  <input
-                    type="text"
-                    name="city"
-                    placeholder="City / Locality (e.g., Bengaluru)"
-                    value={formData.city}
-                    onChange={handleChange}
-                  />
-                  <div className="form-two-col">
-                    <select
-                      name="propertyType"
-                      value={formData.propertyType}
-                      onChange={handleChange}
-                    >
-                      <option value="Residential">Residential</option>
-                      <option value="Commercial">Commercial / Industrial</option>
-                      <option value="Apartment / Society">
-                        Apartment / Housing Society
-                      </option>
-                    </select>
-                    <input
-                      type="text"
-                      name="estimatedKw"
-                      placeholder="System Size (e.g., 4 kW)"
-                      value={formData.estimatedKw}
-                      onChange={handleChange}
-                    />
+
+                  <div className="se-slider-bounds">
+                    <span>₹1,500</span>
+                    <span>₹35,000+</span>
+                  </div>
+
+                  <div className="se-calc-note">
+                    <span>✓ Includes Tier-1 Bifacial / TOPCon Modules</span>
+                    <span>✓ Zero-Cost Net Metering Documentation</span>
+                  </div>
+                </div>
+
+                {/* Right: Live Results */}
+                <div className="se-calc-result">
+                  <span className="se-calc-result__tag">
+                    Recommended System Size
+                  </span>
+                  <div className="se-calc-result__kw">{systemKw} kW</div>
+                  <p className="se-calc-result__roof">
+                    Shadow-Free Roof Needed: ~{roofAreaSqFt.toLocaleString("en-IN")} sq.ft
+                  </p>
+
+                  <div className="se-calc-metrics">
+                    <div className="se-calc-metric">
+                      <span>Est. Annual Savings</span>
+                      <strong>₹{annualSavings.toLocaleString("en-IN")}</strong>
+                    </div>
+                    <div className="se-calc-metric">
+                      <span>Est. Govt. Subsidy</span>
+                      <strong>
+                        {subsidy > 0
+                          ? `₹${subsidy.toLocaleString("en-IN")}`
+                          : "30% Tax Benefit"}
+                      </strong>
+                    </div>
                   </div>
 
                   <button
-                    type="submit"
-                    disabled={isSending}
-                    className="btn-solar-primary full"
-                  >
-                    {isSending ? "Submitting..." : "Get Free Solar Proposal"}
-                  </button>
-                </form>
-              ) : (
-                <div className="quote-success-box">
-                  <CheckCircle2 size={46} className="emerald-icon" />
-                  <h3>Request Received!</h3>
-                  <p>
-                    Thank you, <strong>{formData.name}</strong>. Our solar
-                    engineer at <strong>Sumukha Enterprise</strong> will call
-                    you shortly to confirm your free rooftop survey.
-                  </p>
-                  <button
                     type="button"
-                    className="btn-solar-primary"
-                    onClick={() => setShowModal(false)}
+                    className="se-btn se-btn--primary se-btn--full"
+                    onClick={() => openQuoteModal()}
                   >
-                    Done
+                    Lock In {systemKw} kW Free Site Survey →
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Solar Solutions */}
+        <section id="solutions" className="se-section se-section--alt">
+          <div className="se-container">
+            <div className="se-section-head">
+              <span className="se-eyebrow">ENGINEERED FOR PERFORMANCE</span>
+              <h2 className="se-section-title">Turnkey Solar EPC Solutions</h2>
+              <p className="se-section-desc">
+                Built with MNRE-approved ALMM panels, smart string inverters, and
+                corrosion-proof structures designed for Indian weather.
+              </p>
+            </div>
+
+            <div className="se-cards-grid">
+              {SOLUTIONS.map((item) => (
+                <article key={item.title} className="se-card">
+                  <span className="se-card__tag">{item.tag}</span>
+                  <h3 className="se-card__title">{item.title}</h3>
+                  <p className="se-card__desc">{item.desc}</p>
+                  <ul className="se-card__list">
+                    {item.points.map((pt) => (
+                      <li key={pt}>✓ {pt}</li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    className="se-btn se-btn--outline se-btn--full"
+                    onClick={() => openQuoteModal(item.title)}
+                  >
+                    Request {item.title.split(" ")[0]} Quote
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 4-Step Execution Process */}
+        <section id="process" className="se-section">
+          <div className="se-container">
+            <div className="se-section-head">
+              <span className="se-eyebrow">HASSLE-FREE EXECUTION</span>
+              <h2 className="se-section-title">From Roof Audit to Power On</h2>
+            </div>
+
+            <div className="se-steps-grid">
+              {PROCESS_STEPS.map((s) => (
+                <div key={s.step} className="se-step-card">
+                  <span className="se-step-card__num">{s.step}</span>
+                  <h3 className="se-step-card__title">{s.title}</h3>
+                  <p className="se-step-card__desc">{s.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom CTA Banner */}
+        <section className="se-section">
+          <div className="se-container">
+            <div className="se-cta-banner">
+              <div>
+                <h2 className="se-cta-banner__title">
+                  Ready to Cut Your Electricity Bill by 90%?
+                </h2>
+                <p className="se-cta-banner__desc">
+                  Book a zero-obligation rooftop inspection and get a custom 3D
+                  solar generation & subsidy report.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="se-btn se-btn--primary se-btn--lg"
+                onClick={() => openQuoteModal()}
+              >
+                Book Free Rooftop Survey
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="se-footer">
+        <div className="se-container se-footer__inner">
+          <div>
+            <strong className="se-footer__brand">SUMUKHA ENTERPRISE</strong>
+            <p className="se-footer__note">
+              MNRE & DISCOM Registered Rooftop Solar EPC Partner
+            </p>
+          </div>
+          <p className="se-footer__copy">
+            © {new Date().getFullYear()} Sumukha Enterprise. All rights reserved.
+          </p>
+        </div>
+      </footer>
+
+      {/* Quote Request Modal */}
+      {isModalOpen && (
+        <div
+          className="se-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quote-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) {
+              setIsModalOpen(false);
+            }
+          }}
+        >
+          <div className="se-modal">
+            <div className="se-modal__header">
+              <div>
+                <span className="se-eyebrow">FREE ROOFTOP CONSULTATION</span>
+                <h2 id="quote-modal-title" className="se-modal__title">
+                  Get Your Custom Solar Quote
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="se-modal__close"
+                aria-label="Close modal"
+                disabled={submitting}
+                onClick={() => setIsModalOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleQuoteSubmit} className="se-form" noValidate>
+              <div className="se-form-row">
+                <label className="se-label">
+                  Full Name *
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="e.g. Rakshith Gowda"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    className="se-input"
+                  />
+                </label>
+
+                <label className="se-label">
+                  Mobile Number (WhatsApp) *
+                  <input
+                    type="tel"
+                    name="phone"
+                    required
+                    inputMode="numeric"
+                    placeholder="10-digit mobile number"
+                    value={formData.phone}
+                    onChange={handleInputChange}
+                    className="se-input"
+                  />
+                </label>
+              </div>
+
+              <div className="se-form-row">
+                <label className="se-label">
+                  City / Area *
+                  <input
+                    type="text"
+                    name="city"
+                    required
+                    placeholder="e.g. Bengaluru / Mysuru"
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    className="se-input"
+                  />
+                </label>
+
+                <label className="se-label">
+                  Email Address (Optional)
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    className="se-input"
+                  />
+                </label>
+              </div>
+
+              <div className="se-form-row">
+                <label className="se-label">
+                  Property Type
+                  <select
+                    name="propertyType"
+                    value={formData.propertyType}
+                    onChange={handleInputChange}
+                    className="se-input"
+                  >
+                    <option value="Residential Home">Residential Home</option>
+                    <option value="Apartment / Housing Society">
+                      Apartment / Housing Society
+                    </option>
+                    <option value="Commercial / Industrial">
+                      Commercial / Industrial
+                    </option>
+                    <option value="Hybrid + Battery Storage">
+                      Hybrid + Battery Storage
+                    </option>
+                  </select>
+                </label>
+
+                <label className="se-label">
+                  Avg. Monthly Bill
+                  <input
+                    type="text"
+                    name="monthlyBill"
+                    value={formData.monthlyBill}
+                    onChange={handleInputChange}
+                    className="se-input"
+                  />
+                </label>
+              </div>
+
+              {submitStatus.message && (
+                <div
+                  className={`se-alert ${
+                    submitStatus.type === "success"
+                      ? "se-alert--success"
+                      : "se-alert--error"
+                  }`}
+                  role="alert"
+                >
+                  {submitStatus.message}
+                </div>
               )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="se-btn se-btn--primary se-btn--full se-btn--lg"
+              >
+                {submitting
+                  ? "Sending Request (Please wait)..."
+                  : "Submit Free Survey Request →"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
