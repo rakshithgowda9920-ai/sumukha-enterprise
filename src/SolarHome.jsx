@@ -1,59 +1,119 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./App.css";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/+$/, "");
 
-const SOLUTIONS = [
+const NAV_ITEMS = [
+  { id: "home", label: "Home" },
+  { id: "features", label: "Features" },
+  { id: "solutions", label: "Solutions" },
+  { id: "dashboard", label: "Dashboard" },
+];
+
+const FEATURE_CARDS = [
   {
-    tag: "PM SURYA GHAR ELIGIBLE",
-    title: "Residential Rooftop Solar",
-    desc: "High-efficiency monocrystalline TOPCon & bifacial panels tailored for independent homes, villas, and apartment complexes with up to ₹78,000 central subsidy.",
-    points: ["3 kW to 15 kW On-Grid Systems", "Net Metering & DISCOM Approval", "25-Year Linear Performance Warranty"],
+    title: "Live Solar Monitoring",
+    desc: "See what your panels are making right now, and where every bit of it goes.",
+    image:
+      "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=80",
+    offset: false,
   },
   {
-    tag: "ACCELERATED DEPRECIATION",
-    title: "Commercial & Industrial EPC",
-    desc: "Turn idle factory, warehouse, school, and hospital rooftops into high-ROI captive power plants with 3–4 year payback periods.",
-    points: ["25 kW to 1 MW+ Turnkey Execution", "3D PVsyst Shadow & Yield Simulation", "Zero-Export & Net-Metering Ready"],
+    title: "Home Battery Storage",
+    desc: "Save the afternoon sun for dinner, movie night and the odd power cut.",
+    image:
+      "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=900&q=80",
+    offset: true,
   },
   {
-    tag: "UNINTERRUPTED POWER",
-    title: "Hybrid & Lithium Storage",
-    desc: "Seamless solar + LiFePO4 battery backup systems engineered to eliminate diesel generator dependency during grid outages.",
-    points: ["Auto-Switchover < 10ms", "Smart App Energy Monitoring", "10-Year Lithium Battery Life"],
+    title: "Energy Use Insights",
+    desc: "Find out what's pushing your bill up, by the day, week or month.",
+    image:
+      "https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=900&q=80",
+    offset: true,
+  },
+  {
+    title: "Early Fault Alerts",
+    desc: "If a panel starts slipping, you'll hear about it before it costs you.",
+    image:
+      "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=900&q=80",
+    offset: false,
   },
 ];
 
-const PROCESS_STEPS = [
+const GUESSWORK_ITEMS = [
   {
-    step: "01",
-    title: "Free 3D Rooftop Audit",
-    desc: "Our engineers visit your site, measure shadow-free area, and model exact sun-path generation.",
+    title: "See the whole picture",
+    subtitle: "Solar, battery and grid at a glance.",
+    image:
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80",
+    badgeText: "Live dashboard tracking every watt produced and saved.",
   },
   {
-    step: "02",
-    title: "Custom Proposal & Subsidy",
-    desc: "Transparent BOM with Tier-1 panels/inverters, ROI breakdown, and PM Surya Ghar portal registration.",
+    title: "Waste less power",
+    subtitle: "Spot the appliances that cost you most.",
+    image:
+      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80",
+    badgeText: "Find the hungry appliances and move them to sunny hours.",
   },
   {
-    step: "03",
-    title: "Precision Installation",
-    desc: "Hot-dip galvanized wind-rated mounting structures installed with zero roof leakage.",
+    title: "Trust your panels",
+    subtitle: "Know they're doing their job.",
+    image:
+      "https://images.unsplash.com/photo-1558449028-b53a39d100fc?auto=format&fit=crop&w=1000&q=80",
+    badgeText: "Automated health checks catch shading or dips immediately.",
   },
   {
-    step: "04",
-    title: "Net Metering & Commissioning",
-    desc: "Complete CEIG/DISCOM inspection, bi-directional meter sync, and live mobile app handover.",
+    title: "Get the timing right",
+    subtitle: "Run things while the sun's out.",
+    image:
+      "https://images.unsplash.com/photo-1613665813446-82a78c468a1d?auto=format&fit=crop&w=1000&q=80",
+    badgeText: "Sun forecasts tell you when to use power, store it or export it.",
   },
 ];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      "We put off going solar for years because it felt complicated. It wasn't. We should have done it sooner.",
+    name: "Marcus Bell",
+    role: "Homeowner, Solar + EV",
+    since: "2024",
+    avatar:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+  },
+  {
+    quote:
+      "I check it every morning with my coffee. Watching the numbers climb when the sun comes out never gets old.",
+    name: "Nora Fitzgerald",
+    role: "First-time Solar Owner",
+    since: "2024",
+    avatar:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80",
+  },
+  {
+    quote:
+      "I'm a retired engineer, so I wanted real numbers. Sumukha Enterprise delivered clean hardware and honest output.",
+    name: "James Whitaker",
+    role: "Homeowner, 11.2 kW System",
+    since: "2023",
+    avatar:
+      "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80",
+  },
+];
+
+const DASH_TABS = ["Overview", "Energy", "Panels", "Battery", "Analysis"];
+
+const DASH_BARS = [42, 58, 76, 88, 95, 92, 84, 71, 55, 68, 80, 94];
 
 export default function SolarHome() {
-  const [segment, setSegment] = useState("residential");
-  const [monthlyBill, setMonthlyBill] = useState(4500);
+  const [activeNav, setActiveNav] = useState("home");
+  const [activeGuesswork, setActiveGuesswork] = useState(0);
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [activeDashTab, setActiveDashTab] = useState("Overview");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -63,54 +123,82 @@ export default function SolarHome() {
     propertyType: "Residential Home",
     monthlyBill: "₹4,500",
   });
-
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState({ type: "", message: "" });
 
+  const sectionRefs = useRef({});
+
+  // Scroll spy for floating orange nav pill
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0.05 }
+    );
+
+    NAV_ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
 
-  // Wake up Render free-tier backend silently when page loads
+  // Scroll reveal animation observer
+  useEffect(() => {
+    const revealEls = document.querySelectorAll(".reveal");
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    revealEls.forEach((el) => revealObserver.observe(el));
+    return () => revealObserver.disconnect();
+  }, []);
+
+  // Gentle auto-cycle for guesswork showcase
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveGuesswork((prev) => (prev + 1) % GUESSWORK_ITEMS.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Gentle auto-cycle for testimonials
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveTestimonial((prev) => (prev + 1) % TESTIMONIALS.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Wake up Render free-tier backend silently on load
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/health`).catch(() => {});
   }, []);
 
-  // Solar Estimator Calculations
-  const tariff = segment === "residential" ? 7.5 : 9.2;
-  const unitsPerMonth = monthlyBill / tariff;
-  const rawKw = unitsPerMonth / 120;
-  const systemKw = Math.max(1, Math.round(rawKw));
-  const roofAreaSqFt = systemKw * 95;
-  const annualSavings = Math.round(systemKw * 120 * 12 * tariff * 0.9);
+  const scrollToSection = (id) => {
+    setActiveNav(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
 
-  let subsidy = 0;
-  if (segment === "residential") {
-    if (systemKw === 1) subsidy = 30000;
-    else if (systemKw === 2) subsidy = 60000;
-    else subsidy = 78000;
-  }
-
-  const openQuoteModal = (preselectedType) => {
+  const openModal = () => {
     setSubmitStatus({ type: "", message: "" });
-    setFormData((prev) => ({
-      ...prev,
-      propertyType:
-        preselectedType ||
-        (segment === "residential" ? "Residential Home" : "Commercial / Industrial"),
-      monthlyBill: `₹${monthlyBill.toLocaleString("en-IN")}`,
-    }));
     setIsModalOpen(true);
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleQuoteSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitStatus({ type: "", message: "" });
 
@@ -118,7 +206,7 @@ export default function SolarHome() {
     if (!formData.name.trim() || cleanPhone.length < 10) {
       setSubmitStatus({
         type: "error",
-        message: "Please enter your full name and a valid 10-digit mobile number.",
+        message: "Please enter your name and a valid 10-digit mobile number.",
       });
       return;
     }
@@ -128,30 +216,23 @@ export default function SolarHome() {
     const timeoutId = setTimeout(() => controller.abort(), 35000);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/solar-quote`, {
+      const res = await fetch(`${API_BASE_URL}/api/solar-quote`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({
-          ...formData,
-          phone: cleanPhone,
-          estimatedKw: `${systemKw} kW`,
-        }),
+        body: JSON.stringify({ ...formData, phone: cleanPhone }),
       });
-
       clearTimeout(timeoutId);
-      const data = await response.json().catch(() => ({}));
+      const data = await res.json().catch(() => ({}));
 
-      if (!response.ok) {
-        throw new Error(
-          data.error || "Server could not send the email right now. Please try again."
-        );
+      if (!res.ok) {
+        throw new Error(data.error || "Unable to send request right now.");
       }
 
       setSubmitStatus({
         type: "success",
         message:
-          "Thank you! Your rooftop survey request is confirmed. Our solar engineer will call you within 24 hours.",
+          "Request received! Our solar engineer will reach out within 24 hours.",
       });
       setFormData({
         name: "",
@@ -159,458 +240,643 @@ export default function SolarHome() {
         email: "",
         city: "",
         propertyType: "Residential Home",
-        monthlyBill: `₹${monthlyBill.toLocaleString("en-IN")}`,
+        monthlyBill: "₹4,500",
       });
     } catch (err) {
       clearTimeout(timeoutId);
-      const isTimeout = err.name === "AbortError";
       setSubmitStatus({
         type: "error",
-        message: isTimeout
-          ? "Server took too long to respond (waking up). Please click Submit once more."
-          : err.message || "Unable to submit quote request. Please try again.",
+        message:
+          err.name === "AbortError"
+            ? "Server is waking up—please tap Submit once more."
+            : err.message || "Unable to submit quote request. Please try again.",
       });
     } finally {
       setSubmitting(false);
     }
   };
 
-  const scrollToCalculator = () => {
-    document.getElementById("calculator")?.scrollIntoView({ behavior: "smooth" });
-  };
+  const currentGuesswork = GUESSWORK_ITEMS[activeGuesswork];
+  const currentReview = TESTIMONIALS[activeTestimonial];
 
   return (
-    <div className="se-page">
-      {/* Sticky Solid-Glass Navbar */}
-      <header className={`se-navbar ${scrolled ? "se-navbar--scrolled" : ""}`}>
-        <div className="se-container se-navbar__inner">
-          <a href="#" className="se-brand" aria-label="Sumukha Enterprise Home">
-            <img
-              src="/logo.png"
-              alt="Sumukha Enterprise"
-              className="se-brand__logo"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
-            <div className="se-brand__text">
-              <span className="se-brand__name">SUMUKHA</span>
-              <span className="se-brand__sub">ENTERPRISE</span>
-            </div>
+    <div className="sl-page">
+      {/* Floating Sticky Navbar */}
+      <header className="sl-header">
+        <div className="sl-header__inner">
+          <a
+            href="#home"
+            className="sl-brand"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("home");
+            }}
+          >
+            <span className="sl-sun-icon" aria-hidden="true">
+              ☀
+            </span>
+            <span>Sumukha</span>
           </a>
 
-          <nav className="se-nav-links">
-            <a href="#calculator">Calculator</a>
-            <a href="#solutions">Solutions</a>
-            <a href="#process">How It Works</a>
+          <nav className="sl-nav" aria-label="Primary navigation">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`sl-nav__link ${
+                  activeNav === item.id ? "is-active" : ""
+                }`}
+                onClick={() => scrollToSection(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
           <button
             type="button"
-            className="se-btn se-btn--primary se-nav-cta"
-            onClick={() => openQuoteModal()}
+            className="sl-btn-dark"
+            onClick={openModal}
           >
-            <span>Free Site Survey</span>
-            <span aria-hidden="true">→</span>
+            Contact Us
           </button>
         </div>
       </header>
 
       {/* Hero Section */}
-      <main>
-        <section className="se-hero">
-          <div className="se-hero__glow" aria-hidden="true" />
-          <div className="se-container se-hero__inner">
-            <div className="se-badge">
-              <span className="se-badge__dot">☀</span>
-              <span>MNRE & DISCOM CERTIFIED ROOFTOP SOLAR EPC</span>
-            </div>
+      <section
+        id="home"
+        ref={(el) => (sectionRefs.current.home = el)}
+        className="sl-hero"
+      >
+        <div className="sl-container">
+          <h1 className="sl-hero__title reveal is-visible">
+            Home Solar That Shows You
+            <br />
+            Exactly What You Save
+          </h1>
 
-            <h1 className="se-hero__title">
-              Turn Your Rooftop Into a{" "}
-              <span className="se-text-accent">25-Year Power Plant.</span>
-            </h1>
-
-            <p className="se-hero__subtitle">
-              Sumukha Enterprise engineers high-yield residential and commercial
-              rooftop solar systems—handling 3D shadow design, subsidy paperwork,
-              installation, and net metering end-to-end.
-            </p>
-
-            <div className="se-hero__actions">
-              <button
-                type="button"
-                className="se-btn se-btn--primary se-btn--lg"
-                onClick={() => openQuoteModal()}
-              >
-                Get Free Solar Quote
-              </button>
-              <button
-                type="button"
-                className="se-btn se-btn--outline se-btn--lg"
-                onClick={scrollToCalculator}
-              >
-                Calculate My Savings
-              </button>
-            </div>
-
-            {/* Balanced 3-Column Metrics Strip */}
-            <div className="se-stats">
-              <div className="se-stat-card">
-                <strong className="se-stat-card__value">25 Yrs</strong>
-                <span className="se-stat-card__label">Panel Output Warranty</span>
+          <div className="sl-hero__visual reveal is-visible">
+            <img
+              src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85"
+              alt="Modern solar-powered home"
+              className="sl-hero__img"
+            />
+            <div className="sl-hero__fade" />
+            <div className="sl-hero__chip sl-hero__chip--left">
+              <span className="sl-dot-orange" />
+              <div>
+                <strong>4.47 kW</strong>
+                <small>Live Solar Output</small>
               </div>
-              <div className="se-stat-card">
-                <strong className="se-stat-card__value">Up to 90%</strong>
-                <span className="se-stat-card__label">Monthly Bill Reduction</span>
-              </div>
-              <div className="se-stat-card">
-                <strong className="se-stat-card__value">₹78,000</strong>
-                <span className="se-stat-card__label">Max Home Subsidy</span>
+            </div>
+            <div className="sl-hero__chip sl-hero__chip--right">
+              <span className="sl-dot-green" />
+              <div>
+                <strong>91%</strong>
+                <small>Self-Powered Today</small>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Instant Solar Estimator */}
-        <section id="calculator" className="se-section">
-          <div className="se-container">
-            <div className="se-calc-wrapper">
-              <div className="se-section-head">
-                <span className="se-eyebrow">INSTANT SOLAR ESTIMATOR</span>
-                <h2 className="se-section-title">
-                  Calculate Your Rooftop Potential
-                </h2>
-                <p className="se-section-desc">
-                  Adjust your average monthly electricity bill to estimate the
-                  ideal solar plant size, roof space, and annual savings.
-                </p>
+      {/* Features Staggered Grid */}
+      <section
+        id="features"
+        ref={(el) => (sectionRefs.current.features = el)}
+        className="sl-section"
+      >
+        <div className="sl-container">
+          <h2 className="sl-heading-center reveal">
+            Solar Monitoring That's
+            <br />
+            Easy to Live With
+          </h2>
 
-                <div className="se-toggle" role="tablist" aria-label="Property segment">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={segment === "residential"}
-                    className={`se-toggle__btn ${
-                      segment === "residential" ? "is-active" : ""
-                    }`}
-                    onClick={() => setSegment("residential")}
-                  >
-                    Residential
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={segment === "commercial"}
-                    className={`se-toggle__btn ${
-                      segment === "commercial" ? "is-active" : ""
-                    }`}
-                    onClick={() => setSegment("commercial")}
-                  >
-                    Commercial
-                  </button>
+          <div className="sl-features-grid">
+            {FEATURE_CARDS.map((card, i) => (
+              <article
+                key={card.title}
+                className={`sl-feature-card reveal ${
+                  card.offset ? "sl-feature-card--offset" : ""
+                }`}
+                style={{ transitionDelay: `${i * 80}ms` }}
+              >
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  className="sl-feature-card__img"
+                  loading="lazy"
+                />
+                <div className="sl-feature-card__overlay" />
+                <div className="sl-feature-card__content">
+                  <h3>{card.title}</h3>
+                  <p>{card.desc}</p>
                 </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive Split Showcase */}
+      <section className="sl-section">
+        <div className="sl-container sl-split reveal">
+          <div className="sl-split__left">
+            <h2 className="sl-heading-left">
+              Lower Energy Bills,
+              <br />
+              Without the
+              <br />
+              Guesswork.
+            </h2>
+
+            <div className="sl-accordion">
+              {GUESSWORK_ITEMS.map((item, idx) => {
+                const isActive = idx === activeGuesswork;
+                return (
+                  <button
+                    key={item.title}
+                    type="button"
+                    className={`sl-accordion__item ${
+                      isActive ? "is-active" : ""
+                    }`}
+                    onClick={() => setActiveGuesswork(idx)}
+                  >
+                    <span className="sl-accordion__bar" />
+                    <div>
+                      <strong>{item.title}</strong>
+                      <p>{item.subtitle}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="sl-split__right">
+            <div className="sl-showcase-card">
+              <img
+                key={currentGuesswork.image}
+                src={currentGuesswork.image}
+                alt={currentGuesswork.title}
+                className="sl-showcase-card__img sl-fade-in"
+              />
+              <div className="sl-showcase-badge">
+                <div className="sl-showcase-badge__head">
+                  <span className="sl-showcase-badge__dot" />
+                  <strong>{currentGuesswork.title}</strong>
+                </div>
+                <p>{currentGuesswork.badgeText}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="sl-section sl-section--quote">
+        <div className="sl-container sl-quote-wrap reveal">
+          <div className="sl-quote-profile">
+            <img
+              key={currentReview.avatar}
+              src={currentReview.avatar}
+              alt={currentReview.name}
+              className="sl-quote-avatar sl-fade-in"
+            />
+            <div className="sl-quote-since">
+              <span>Solar since</span>
+              <strong>{currentReview.since}</strong>
+            </div>
+          </div>
+
+          <div className="sl-quote-body">
+            <span className="sl-quote-mark" aria-hidden="true">
+              “
+            </span>
+            <div>
+              <blockquote
+                key={currentReview.quote}
+                className="sl-quote-text sl-fade-in"
+              >
+                {currentReview.quote}
+              </blockquote>
+              <div className="sl-quote-author">
+                <strong>{currentReview.name}</strong>
+                <span>{currentReview.role}</span>
               </div>
 
-              <div className="se-calc-grid">
-                {/* Left: Slider Control */}
-                <div className="se-calc-control">
-                  <div className="se-calc-control__top">
-                    <span className="se-calc-control__label">
-                      Average Monthly Electricity Bill
-                    </span>
-                    <span className="se-calc-control__amount">
-                      ₹{monthlyBill.toLocaleString("en-IN")}
-                    </span>
-                  </div>
-
-                  <input
-                    type="range"
-                    min="1500"
-                    max="35000"
-                    step="500"
-                    value={monthlyBill}
-                    onChange={(e) => setMonthlyBill(Number(e.target.value))}
-                    className="se-slider"
-                    aria-label="Average Monthly Electricity Bill"
+              <div className="sl-quote-dots">
+                {TESTIMONIALS.map((t, idx) => (
+                  <button
+                    key={t.name}
+                    type="button"
+                    aria-label={`View review by ${t.name}`}
+                    className={`sl-dot-btn ${
+                      idx === activeTestimonial ? "is-active" : ""
+                    }`}
+                    onClick={() => setActiveTestimonial(idx)}
                   />
-
-                  <div className="se-slider-bounds">
-                    <span>₹1,500</span>
-                    <span>₹35,000+</span>
-                  </div>
-
-                  <div className="se-calc-note">
-                    <span>✓ Includes Tier-1 Bifacial / TOPCon Modules</span>
-                    <span>✓ Zero-Cost Net Metering Documentation</span>
-                  </div>
-                </div>
-
-                {/* Right: Live Results */}
-                <div className="se-calc-result">
-                  <span className="se-calc-result__tag">
-                    Recommended System Size
-                  </span>
-                  <div className="se-calc-result__kw">{systemKw} kW</div>
-                  <p className="se-calc-result__roof">
-                    Shadow-Free Roof Needed: ~{roofAreaSqFt.toLocaleString("en-IN")} sq.ft
-                  </p>
-
-                  <div className="se-calc-metrics">
-                    <div className="se-calc-metric">
-                      <span>Est. Annual Savings</span>
-                      <strong>₹{annualSavings.toLocaleString("en-IN")}</strong>
-                    </div>
-                    <div className="se-calc-metric">
-                      <span>Est. Govt. Subsidy</span>
-                      <strong>
-                        {subsidy > 0
-                          ? `₹${subsidy.toLocaleString("en-IN")}`
-                          : "30% Tax Benefit"}
-                      </strong>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="se-btn se-btn--primary se-btn--full"
-                    onClick={() => openQuoteModal()}
-                  >
-                    Lock In {systemKw} kW Free Site Survey →
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Solar Solutions */}
-        <section id="solutions" className="se-section se-section--alt">
-          <div className="se-container">
-            <div className="se-section-head">
-              <span className="se-eyebrow">ENGINEERED FOR PERFORMANCE</span>
-              <h2 className="se-section-title">Turnkey Solar EPC Solutions</h2>
-              <p className="se-section-desc">
-                Built with MNRE-approved ALMM panels, smart string inverters, and
-                corrosion-proof structures designed for Indian weather.
+      {/* Solutions Bento Section */}
+      <section
+        id="solutions"
+        ref={(el) => (sectionRefs.current.solutions = el)}
+        className="sl-section"
+      >
+        <div className="sl-container">
+          <h2 className="sl-heading-center reveal">
+            Everything Your Home Needs
+            <br />
+            to Run on Sunshine
+          </h2>
+
+          <div className="sl-bento reveal">
+            <div className="sl-bento__card">
+              <h3>Solar Panels</h3>
+              <p>Put your roof to work every day</p>
+              <img
+                src="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=600&q=80"
+                alt="Solar panels"
+              />
+            </div>
+
+            <div className="sl-bento__card">
+              <h3>Battery Storage</h3>
+              <p>Keep the lights on after dark</p>
+              <img
+                src="https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?auto=format&fit=crop&w=600&q=80"
+                alt="Battery storage"
+              />
+            </div>
+
+            <div className="sl-bento__dark">
+              <div className="sl-bento__sun">☀</div>
+              <p>
+                The sun comes up anyway. Put it to{" "}
+                <span className="sl-text-orange">work.</span>
               </p>
             </div>
 
-            <div className="se-cards-grid">
-              {SOLUTIONS.map((item) => (
-                <article key={item.title} className="se-card">
-                  <span className="se-card__tag">{item.tag}</span>
-                  <h3 className="se-card__title">{item.title}</h3>
-                  <p className="se-card__desc">{item.desc}</p>
-                  <ul className="se-card__list">
-                    {item.points.map((pt) => (
-                      <li key={pt}>✓ {pt}</li>
-                    ))}
-                  </ul>
-                  <button
-                    type="button"
-                    className="se-btn se-btn--outline se-btn--full"
-                    onClick={() => openQuoteModal(item.title)}
-                  >
-                    Request {item.title.split(" ")[0]} Quote
-                  </button>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+            <div className="sl-bento__savings">
+              <span className="sl-savings-label">What you could save</span>
+              <strong className="sl-savings-num">₹1,45,000</strong>
+              <span className="sl-savings-sub">A year, example home</span>
 
-        {/* 4-Step Execution Process */}
-        <section id="process" className="se-section">
-          <div className="se-container">
-            <div className="se-section-head">
-              <span className="se-eyebrow">HASSLE-FREE EXECUTION</span>
-              <h2 className="se-section-title">From Roof Audit to Power On</h2>
-            </div>
-
-            <div className="se-steps-grid">
-              {PROCESS_STEPS.map((s) => (
-                <div key={s.step} className="se-step-card">
-                  <span className="se-step-card__num">{s.step}</span>
-                  <h3 className="se-step-card__title">{s.title}</h3>
-                  <p className="se-step-card__desc">{s.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Bottom CTA Banner */}
-        <section className="se-section">
-          <div className="se-container">
-            <div className="se-cta-banner">
-              <div>
-                <h2 className="se-cta-banner__title">
-                  Ready to Cut Your Electricity Bill by 90%?
-                </h2>
-                <p className="se-cta-banner__desc">
-                  Book a zero-obligation rooftop inspection and get a custom 3D
-                  solar generation & subsidy report.
-                </p>
+              <div className="sl-savings-bar">
+                <span style={{ width: "60%", background: "#ff6b1a" }} />
+                <span style={{ width: "24%", background: "#22c55e" }} />
+                <span style={{ width: "16%", background: "#1e293b" }} />
               </div>
+
+              <ul className="sl-savings-list">
+                <li>
+                  <span>Solar Panels</span>
+                  <strong>₹94,000</strong>
+                </li>
+                <li>
+                  <span>Battery</span>
+                  <strong>₹32,000</strong>
+                </li>
+                <li>
+                  <span>Smart Controls</span>
+                  <strong>₹19,000</strong>
+                </li>
+              </ul>
+            </div>
+
+            <div className="sl-bento__card">
+              <h3>Smart Controls</h3>
+              <p>Let your home do the timing</p>
+              <img
+                src="https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=600&q=80"
+                alt="Smart home controls"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive Tablet Dashboard Showcase */}
+      <section
+        id="dashboard"
+        ref={(el) => (sectionRefs.current.dashboard = el)}
+        className="sl-section"
+      >
+        <div className="sl-container">
+          <div className="sl-dash-head reveal">
+            <h2 className="sl-heading-center">
+              Your Whole Solar System,
+              <br />
+              On One Screen
+            </h2>
+            <p className="sl-subtext">
+              Here's the Sumukha solar dashboard. Have a play and see how
+              your home could run.
+            </p>
+          </div>
+
+          <div className="sl-tablet reveal">
+            <div className="sl-tablet__bar">
+              <div className="sl-brand sl-brand--sm">
+                <span className="sl-sun-icon">☀</span>
+                <span>Sumukha</span>
+              </div>
+
+              <div className="sl-tablet__tabs">
+                {DASH_TABS.map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    className={`sl-tablet__tab ${
+                      activeDashTab === tab ? "is-active" : ""
+                    }`}
+                    onClick={() => setActiveDashTab(tab)}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="sl-tablet__body">
+              <div className="sl-dash-top">
+                <div className="sl-dash-kpi-card">
+                  <h3>Solar Energy Management</h3>
+                  <p>Mode: {activeDashTab} · Live Telemetry</p>
+                  <div className="sl-kpis">
+                    <div>
+                      <span>Production</span>
+                      <strong>
+                        {activeDashTab === "Battery" ? "3.82 kW" : "4.47 kW"}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>Consumption</span>
+                      <strong>2.04 kW</strong>
+                    </div>
+                    <div>
+                      <span>Battery</span>
+                      <strong>86%</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="sl-dash-weather">
+                  <span>Today's Conditions</span>
+                  <strong>28°C</strong>
+                  <small>Sunny · High solar yield expected</small>
+                </div>
+              </div>
+
+              <div className="sl-dash-bottom">
+                <div className="sl-dash-chart">
+                  <div className="sl-dash-chart__head">
+                    <span>Total Energy Efficiency</span>
+                    <strong>94.8%</strong>
+                  </div>
+                  <div className="sl-bars">
+                    {DASH_BARS.map((h, i) => (
+                      <span
+                        key={i}
+                        className="sl-bar"
+                        style={{
+                          height: `${
+                            activeDashTab === "Analysis"
+                              ? Math.min(100, h + (i % 3) * 6)
+                              : h
+                          }%`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="sl-dash-balance">
+                  <span>Energy Balance</span>
+                  <div className="sl-ring">
+                    <strong>20.6</strong>
+                    <small>kWh</small>
+                  </div>
+                  <p>Net surplus exported to grid</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p className="sl-dash-hint">
+            Tap any tab above. You can't break anything.
+          </p>
+        </div>
+      </section>
+
+      {/* Vibrant Orange CTA Banner with Phone Mockup */}
+      <section className="sl-section">
+        <div className="sl-container">
+          <div className="sl-cta reveal">
+            <div className="sl-cta__left">
+              <h2>
+                Find Out What Solar Could
+                <br />
+                Save Your Home
+              </h2>
+              <p>
+                Tell us a little about your place and we'll put together a
+                free solar plan. It takes about a minute.
+              </p>
+
+              <div className="sl-cta__buttons">
+                <button
+                  type="button"
+                  className="sl-btn-dark sl-btn-dark--lg"
+                  onClick={openModal}
+                >
+                  <small>Free, no obligation</small>
+                  <span>Get My Solar Plan</span>
+                </button>
+                <button
+                  type="button"
+                  className="sl-btn-dark-ghost sl-btn-dark--lg"
+                  onClick={() => scrollToSection("dashboard")}
+                >
+                  <small>Have a look first</small>
+                  <span>Try the Dashboard</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="sl-phone">
+              <div className="sl-phone__notch" />
+              <div className="sl-phone__screen">
+                <div className="sl-phone__head">
+                  <span>Energy Flow</span>
+                  <small className="sl-live-pill">LIVE</small>
+                </div>
+                <div className="sl-phone__flow">
+                  <div className="sl-flow-node">
+                    <span className="sl-dot-orange" />
+                    <strong>4.23 kW</strong>
+                    <small>Solar</small>
+                  </div>
+                  <div className="sl-flow-line" />
+                  <div className="sl-flow-node">
+                    <span className="sl-dot-green" />
+                    <strong>1.52 kW</strong>
+                    <small>Home</small>
+                  </div>
+                </div>
+                <div className="sl-phone__stat">
+                  <span>Self-powered today</span>
+                  <strong>91%</strong>
+                  <div className="sl-phone__bars">
+                    <span style={{ height: "50%" }} />
+                    <span style={{ height: "72%" }} />
+                    <span style={{ height: "85%" }} />
+                    <span style={{ height: "94%" }} />
+                    <span style={{ height: "68%" }} />
+                    <span style={{ height: "91%" }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Dark Footer */}
+      <footer className="sl-footer">
+        <div className="sl-container sl-footer__inner">
+          <div className="sl-footer__left">
+            <div className="sl-brand sl-brand--light">
+              <span className="sl-sun-icon">☀</span>
+              <span>Sumukha Enterprise</span>
+            </div>
+            <h2>
+              Good things come
+              <br />
+              from your roof.
+            </h2>
+          </div>
+
+          <div className="sl-footer__links">
+            <div>
+              <button type="button" onClick={() => scrollToSection("features")}>
+                Features
+              </button>
               <button
                 type="button"
-                className="se-btn se-btn--primary se-btn--lg"
-                onClick={() => openQuoteModal()}
+                onClick={() => scrollToSection("dashboard")}
               >
-                Book Free Rooftop Survey
+                Dashboard
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("solutions")}
+              >
+                Solutions
+              </button>
+            </div>
+            <div>
+              <button type="button" onClick={() => scrollToSection("home")}>
+                Why Sumukha
+              </button>
+              <button type="button" onClick={openModal}>
+                Get a plan
               </button>
             </div>
           </div>
-        </section>
-      </main>
-
-      {/* Footer */}
-      <footer className="se-footer">
-        <div className="se-container se-footer__inner">
-          <div>
-            <strong className="se-footer__brand">SUMUKHA ENTERPRISE</strong>
-            <p className="se-footer__note">
-              MNRE & DISCOM Registered Rooftop Solar EPC Partner
-            </p>
-          </div>
-          <p className="se-footer__copy">
-            © {new Date().getFullYear()} Sumukha Enterprise. All rights reserved.
-          </p>
         </div>
       </footer>
 
       {/* Quote Request Modal */}
       {isModalOpen && (
         <div
-          className="se-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="quote-modal-title"
+          className="sl-modal-backdrop"
           onClick={(e) => {
             if (e.target === e.currentTarget && !submitting) {
               setIsModalOpen(false);
             }
           }}
         >
-          <div className="se-modal">
-            <div className="se-modal__header">
+          <div className="sl-modal">
+            <div className="sl-modal__head">
               <div>
-                <span className="se-eyebrow">FREE ROOFTOP CONSULTATION</span>
-                <h2 id="quote-modal-title" className="se-modal__title">
-                  Get Your Custom Solar Quote
-                </h2>
+                <span className="sl-eyebrow">FREE SOLAR PLAN</span>
+                <h3>Get Your Custom Quote</h3>
               </div>
               <button
                 type="button"
-                className="se-modal__close"
-                aria-label="Close modal"
-                disabled={submitting}
+                className="sl-modal__close"
                 onClick={() => setIsModalOpen(false)}
+                disabled={submitting}
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleQuoteSubmit} className="se-form" noValidate>
-              <div className="se-form-row">
-                <label className="se-label">
-                  Full Name *
-                  <input
-                    type="text"
-                    name="name"
-                    required
-                    placeholder="e.g. Rakshith Gowda"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    className="se-input"
-                  />
-                </label>
+            <form onSubmit={handleSubmit} className="sl-form">
+              <label>
+                Full Name *
+                <input
+                  type="text"
+                  required
+                  placeholder="Your full name"
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
+                />
+              </label>
 
-                <label className="se-label">
-                  Mobile Number (WhatsApp) *
-                  <input
-                    type="tel"
-                    name="phone"
-                    required
-                    inputMode="numeric"
-                    placeholder="10-digit mobile number"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    className="se-input"
-                  />
-                </label>
-              </div>
+              <label>
+                Mobile Number *
+                <input
+                  type="tel"
+                  required
+                  inputMode="numeric"
+                  placeholder="10-digit WhatsApp number"
+                  value={formData.phone}
+                  onChange={(e) =>
+                    setFormData({ ...formData, phone: e.target.value })
+                  }
+                />
+              </label>
 
-              <div className="se-form-row">
-                <label className="se-label">
-                  City / Area *
-                  <input
-                    type="text"
-                    name="city"
-                    required
-                    placeholder="e.g. Bengaluru / Mysuru"
-                    value={formData.city}
-                    onChange={handleInputChange}
-                    className="se-input"
-                  />
-                </label>
+              <label>
+                City / Area
+                <input
+                  type="text"
+                  placeholder="e.g. Bengaluru"
+                  value={formData.city}
+                  onChange={(e) =>
+                    setFormData({ ...formData, city: e.target.value })
+                  }
+                />
+              </label>
 
-                <label className="se-label">
-                  Email Address (Optional)
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="you@example.com"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className="se-input"
-                  />
-                </label>
-              </div>
-
-              <div className="se-form-row">
-                <label className="se-label">
-                  Property Type
-                  <select
-                    name="propertyType"
-                    value={formData.propertyType}
-                    onChange={handleInputChange}
-                    className="se-input"
-                  >
-                    <option value="Residential Home">Residential Home</option>
-                    <option value="Apartment / Housing Society">
-                      Apartment / Housing Society
-                    </option>
-                    <option value="Commercial / Industrial">
-                      Commercial / Industrial
-                    </option>
-                    <option value="Hybrid + Battery Storage">
-                      Hybrid + Battery Storage
-                    </option>
-                  </select>
-                </label>
-
-                <label className="se-label">
-                  Avg. Monthly Bill
-                  <input
-                    type="text"
-                    name="monthlyBill"
-                    value={formData.monthlyBill}
-                    onChange={handleInputChange}
-                    className="se-input"
-                  />
-                </label>
-              </div>
+              <label>
+                Average Monthly Bill
+                <input
+                  type="text"
+                  value={formData.monthlyBill}
+                  onChange={(e) =>
+                    setFormData({ ...formData, monthlyBill: e.target.value })
+                  }
+                />
+              </label>
 
               {submitStatus.message && (
                 <div
-                  className={`se-alert ${
-                    submitStatus.type === "success"
-                      ? "se-alert--success"
-                      : "se-alert--error"
+                  className={`sl-alert ${
+                    submitStatus.type === "success" ? "is-success" : "is-error"
                   }`}
-                  role="alert"
                 >
                   {submitStatus.message}
                 </div>
@@ -619,11 +885,9 @@ export default function SolarHome() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="se-btn se-btn--primary se-btn--full se-btn--lg"
+                className="sl-btn-orange"
               >
-                {submitting
-                  ? "Sending Request (Please wait)..."
-                  : "Submit Free Survey Request →"}
+                {submitting ? "Sending Request..." : "Submit Free Solar Plan →"}
               </button>
             </form>
           </div>
