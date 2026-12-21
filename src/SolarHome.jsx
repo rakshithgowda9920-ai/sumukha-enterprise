@@ -13,8 +13,9 @@ const ADDRESS =
 const NAV_LINKS = [
   { href: "#systems", label: "Solar Systems" },
   { href: "#mobility-agri", label: "EV, Pump & Street" },
-  { href: "#estimator", label: "Savings Estimator" },
-  { href: "#profile", label: "Company Profile" },
+  { href: "#how-it-works", label: "How It Works" },
+  { href: "#estimator", label: "Estimator" },
+  { href: "#faq", label: "FAQ" },
 ];
 
 const CORE_SYSTEMS = [
@@ -71,6 +72,52 @@ const EXTENDED_SOLUTIONS = [
   },
 ];
 
+const PROCESS_STEPS = [
+  {
+    step: "STEP 01",
+    title: "Site Assessment & Consultation",
+    desc: "We evaluate your rooftop or land, daily power/water/charging needs, and budget.",
+  },
+  {
+    step: "STEP 02",
+    title: "Custom System Design",
+    desc: "Tailored engineering for On-Grid, Off-Grid, Hybrid, EV chargers, water pumps, or streetlights.",
+  },
+  {
+    step: "STEP 03",
+    title: "Safe & Clean Installation",
+    desc: "Experienced field execution focused on sturdy mounting, clean wiring, and long-term reliability.",
+  },
+  {
+    step: "STEP 04",
+    title: "Commissioning & Support",
+    desc: "System handover, testing, and dependable ongoing support for years to come.",
+  },
+];
+
+const WHY_SOLAR_POINTS = [
+  {
+    metric: "Lower Bills",
+    title: "Cut Monthly Power Costs",
+    desc: "Offset daytime and evening electricity expenses with dependable clean generation.",
+  },
+  {
+    metric: "Energy Security",
+    title: "Power When You Need It",
+    desc: "Combine grid export, battery storage, or standalone solar pumping for steady operations.",
+  },
+  {
+    metric: "Versatile Range",
+    title: "Homes, Farms & Communities",
+    desc: "One trusted team for rooftop solar, EV charging points, agricultural pumps, and streetlights.",
+  },
+  {
+    metric: "Greener Tomorrow",
+    title: "Clean & Sustainable Impact",
+    desc: "Reduce carbon emissions while building long-term value for your property or organization.",
+  },
+];
+
 const OFFERINGS = [
   {
     title: "Consultation",
@@ -90,9 +137,29 @@ const OFFERINGS = [
   },
 ];
 
+const FAQS = [
+  {
+    q: "What is the difference between On-Grid, Off-Grid, and Hybrid solar systems?",
+    a: "On-Grid connects with the utility grid for continuous power and bill credits, Off-Grid runs independently with battery storage for remote or backup-critical sites, and Hybrid combines solar, storage, and grid flexibility.",
+  },
+  {
+    q: "Do you provide EV chargers, solar water pumps, and solar streetlights as well?",
+    a: "Yes. Alongside rooftop solar systems, Sumukha Enterprise offers EV charging solutions for homes and workplaces, solar water pumps for farms and agriculture, and solar streetlights for outdoor and community spaces.",
+  },
+  {
+    q: "Who can benefit from Sumukha Enterprise solutions?",
+    a: "We serve homeowners, businesses, farms, and communities—handling consultation, system design, installation, and ongoing support.",
+  },
+  {
+    q: "How do I get a quote or schedule a consultation in Bengaluru?",
+    a: `Click any Get Quote button on this page to submit your details, or call us directly at ${PHONES[0]} / ${PHONES[1]} or email ${BUSINESS_EMAIL}.`,
+  },
+];
+
 export default function SolarHome() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
   const [segment, setSegment] = useState("residential");
   const [monthlyBill, setMonthlyBill] = useState(5000);
   const [tilt, setTilt] = useState({ x: 8, y: -10 });
@@ -202,19 +269,19 @@ export default function SolarHome() {
 
   return (
     <div className="se-root">
-      {/* Header */}
+      {/* Header — Logo Only (No Text Beside Logo) */}
       <header className="se-header">
         <div className="se-wrap se-header__bar">
-          <a href="#top" className="se-logo-wrap" aria-label="Sumukha Enterprise">
+          <a
+            href="#top"
+            className="se-logo-only-link"
+            aria-label="Sumukha Enterprise Home"
+          >
             <img
               src="/logo.png"
-              alt="Sumukha Enterprise Logo"
-              className="se-logo-img"
+              alt="Sumukha Enterprise"
+              className="se-logo-only-img"
             />
-            <span className="se-logo-text">
-              <strong>SUMUKHA</strong>
-              <small>ENTERPRISE</small>
-            </span>
           </a>
 
           <nav className="se-desktop-nav" aria-label="Main navigation">
@@ -312,7 +379,7 @@ export default function SolarHome() {
             </div>
           </div>
 
-          {/* Pure CSS 3D + SVG Graphic Stage (Renders Instantly) */}
+          {/* Pure CSS 3D + SVG Graphic Stage */}
           <div
             className="se-3d-stage"
             onMouseMove={handle3DMove}
@@ -329,7 +396,6 @@ export default function SolarHome() {
                 <span className="se-3d-sun__ring" />
               </div>
 
-              {/* 3D Isometric Solar Array & Energy Flow SVG */}
               <svg
                 className="se-3d-svg"
                 viewBox="0 0 420 320"
@@ -347,7 +413,6 @@ export default function SolarHome() {
                   </linearGradient>
                 </defs>
 
-                {/* Sun rays down to array */}
                 <line
                   x1="315"
                   y1="72"
@@ -369,7 +434,6 @@ export default function SolarHome() {
                   className="se-flow-stroke"
                 />
 
-                {/* 3D Tilted Solar Panel Base */}
                 <polygon
                   points="105,165 235,105 325,152 195,215"
                   fill="url(#panelBlue)"
@@ -385,12 +449,34 @@ export default function SolarHome() {
                   fill="#1e293b"
                 />
 
-                {/* Grid Lines on Panel */}
-                <line x1="148" y1="145" x2="238" y2="193" stroke="#93c5fd" strokeWidth="1.2" strokeOpacity="0.65" />
-                <line x1="191" y1="125" x2="281" y2="173" stroke="#93c5fd" strokeWidth="1.2" strokeOpacity="0.65" />
-                <line x1="142" y1="185" x2="275" y2="128" stroke="#93c5fd" strokeWidth="1.2" strokeOpacity="0.65" />
+                <line
+                  x1="148"
+                  y1="145"
+                  x2="238"
+                  y2="193"
+                  stroke="#93c5fd"
+                  strokeWidth="1.2"
+                  strokeOpacity="0.65"
+                />
+                <line
+                  x1="191"
+                  y1="125"
+                  x2="281"
+                  y2="173"
+                  stroke="#93c5fd"
+                  strokeWidth="1.2"
+                  strokeOpacity="0.65"
+                />
+                <line
+                  x1="142"
+                  y1="185"
+                  x2="275"
+                  y2="128"
+                  stroke="#93c5fd"
+                  strokeWidth="1.2"
+                  strokeOpacity="0.65"
+                />
 
-                {/* 3D Battery / Inverter Block */}
                 <polygon
                   points="52,228 96,207 140,228 96,249"
                   fill="#22c55e"
@@ -405,7 +491,6 @@ export default function SolarHome() {
                 />
               </svg>
 
-              {/* Floating 3D Badges */}
               <div className="se-float-tag se-float-tag--top">
                 <span className="se-dot se-dot--amber" />
                 <div>
@@ -469,7 +554,9 @@ export default function SolarHome() {
       <section id="mobility-agri" className="se-section se-section--tinted">
         <div className="se-wrap">
           <div className="se-section-head">
-            <span className="se-kicker">CLEAN MOBILITY, FARMS & COMMUNITIES</span>
+            <span className="se-kicker">
+              CLEAN MOBILITY, FARMS & COMMUNITIES
+            </span>
             <h2>EV Chargers, Solar Water Pumps & Streetlights</h2>
             <p>
               Practical renewable infrastructure for electric vehicles,
@@ -481,11 +568,7 @@ export default function SolarHome() {
             {EXTENDED_SOLUTIONS.map((item) => (
               <article key={item.id} className="se-media-card">
                 <div className="se-media-card__img-wrap">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                  />
+                  <img src={item.image} alt={item.title} loading="lazy" />
                   <span className="se-media-card__tag">{item.tag}</span>
                 </div>
                 <div className="se-media-card__body">
@@ -501,6 +584,53 @@ export default function SolarHome() {
                   </button>
                 </div>
               </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Added Section 1: Why Go Solar / Key Highlights */}
+      <section className="se-section">
+        <div className="se-wrap">
+          <div className="se-section-head">
+            <span className="se-kicker">PRACTICAL VALUE</span>
+            <h2>Designed for Everyday Savings & Reliability</h2>
+            <p>
+              Inspired by leading residential, commercial, and agricultural
+              solar EPC standards.
+            </p>
+          </div>
+
+          <div className="se-four-grid">
+            {WHY_SOLAR_POINTS.map((pt) => (
+              <div key={pt.title} className="se-benefit-card">
+                <span className="se-benefit-card__badge">{pt.metric}</span>
+                <h3>{pt.title}</h3>
+                <p>{pt.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Added Section 2: 4-Step Execution Process */}
+      <section id="how-it-works" className="se-section se-section--tinted">
+        <div className="se-wrap">
+          <div className="se-section-head">
+            <span className="se-kicker">HOW IT WORKS</span>
+            <h2>Simple 4-Step Project Execution</h2>
+            <p>
+              From initial site guidance to commissioning and ongoing support.
+            </p>
+          </div>
+
+          <div className="se-four-grid">
+            {PROCESS_STEPS.map((item) => (
+              <div key={item.step} className="se-step-box">
+                <span>{item.step}</span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </div>
             ))}
           </div>
         </div>
@@ -559,7 +689,9 @@ export default function SolarHome() {
               <div className="se-kpi-box">
                 <span>Suggested Capacity</span>
                 <strong>{estimatedKw} kW</strong>
-                <small>Approx. {roofSqFt.toLocaleString("en-IN")} sq.ft space</small>
+                <small>
+                  Approx. {roofSqFt.toLocaleString("en-IN")} sq.ft space
+                </small>
               </div>
 
               <div className="se-kpi-box se-kpi-box--accent">
@@ -617,7 +749,6 @@ export default function SolarHome() {
             </div>
           </div>
 
-          {/* Contact & Location Strip */}
           <div className="se-contact-strip">
             <div>
               <span className="se-meta-label">PHONE</span>
@@ -635,6 +766,66 @@ export default function SolarHome() {
             <div>
               <span className="se-meta-label">ADDRESS</span>
               <p>{ADDRESS}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Added Section 3: FAQ Accordion */}
+      <section id="faq" className="se-section">
+        <div className="se-wrap se-faq-wrap">
+          <div className="se-section-head">
+            <span className="se-kicker">FREQUENTLY ASKED QUESTIONS</span>
+            <h2>Common Questions About Solar & Clean Energy</h2>
+          </div>
+
+          <div className="se-faq-list">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className="se-faq-item">
+                  <button
+                    type="button"
+                    className="se-faq-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  >
+                    <span>{item.q}</span>
+                    <strong>{isOpen ? "−" : "+"}</strong>
+                  </button>
+                  {isOpen && <p className="se-faq-answer">{item.a}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Added Section 4: Final Call-to-Action Banner */}
+      <section className="se-section">
+        <div className="se-wrap">
+          <div className="se-cta-banner">
+            <div>
+              <span className="se-cta-banner__tag">
+                CLEAN ENERGY · BRIGHTER TOMORROWS
+              </span>
+              <h2>Ready to Plan Your Solar or Clean Energy Setup?</h2>
+              <p>
+                Speak with Sumukha Enterprise for homes, businesses, farms, and
+                communities in and around Bengaluru.
+              </p>
+            </div>
+            <div className="se-cta-banner__actions">
+              <button
+                type="button"
+                className="se-btn se-btn--primary se-btn--lg"
+                onClick={() => openQuote()}
+              >
+                Get Free Quote →
+              </button>
+              <a href={`tel:${PHONES[0]}`} className="se-btn se-btn--light-outline se-btn--lg">
+                Call {PHONES[0]}
+              </a>
             </div>
           </div>
         </div>
@@ -731,9 +922,15 @@ export default function SolarHome() {
                     setFormData({ ...formData, solutionType: e.target.value })
                   }
                 >
-                  <option value="On-Grid Solar System">On-Grid Solar System</option>
-                  <option value="Off-Grid Solar System">Off-Grid Solar System</option>
-                  <option value="Hybrid Solar System">Hybrid Solar System</option>
+                  <option value="On-Grid Solar System">
+                    On-Grid Solar System
+                  </option>
+                  <option value="Off-Grid Solar System">
+                    Off-Grid Solar System
+                  </option>
+                  <option value="Hybrid Solar System">
+                    Hybrid Solar System
+                  </option>
                   <option value="EV Chargers">EV Chargers</option>
                   <option value="Solar Water Pump">Solar Water Pump</option>
                   <option value="Solar Streetlight">Solar Streetlight</option>
