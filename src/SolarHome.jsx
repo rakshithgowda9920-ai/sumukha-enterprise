@@ -105,7 +105,6 @@ const TESTIMONIALS = [
 ];
 
 const DASH_TABS = ["Overview", "Energy", "Panels", "Battery", "Analysis"];
-
 const DASH_BARS = [42, 58, 76, 88, 95, 92, 84, 71, 55, 68, 80, 94];
 
 export default function SolarHome() {
@@ -128,7 +127,6 @@ export default function SolarHome() {
 
   const sectionRefs = useRef({});
 
-  // Scroll spy for floating orange nav pill
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -149,7 +147,6 @@ export default function SolarHome() {
     return () => observer.disconnect();
   }, []);
 
-  // Scroll reveal animation observer
   useEffect(() => {
     const revealEls = document.querySelectorAll(".reveal");
     const revealObserver = new IntersectionObserver(
@@ -167,7 +164,6 @@ export default function SolarHome() {
     return () => revealObserver.disconnect();
   }, []);
 
-  // Gentle auto-cycle for guesswork showcase
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveGuesswork((prev) => (prev + 1) % GUESSWORK_ITEMS.length);
@@ -175,7 +171,6 @@ export default function SolarHome() {
     return () => clearInterval(timer);
   }, []);
 
-  // Gentle auto-cycle for testimonials
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveTestimonial((prev) => (prev + 1) % TESTIMONIALS.length);
@@ -183,7 +178,6 @@ export default function SolarHome() {
     return () => clearInterval(timer);
   }, []);
 
-  // Wake up Render free-tier backend silently on load
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/health`).catch(() => {});
   }, []);
@@ -261,21 +255,23 @@ export default function SolarHome() {
 
   return (
     <div className="sl-page">
-      {/* Floating Sticky Navbar */}
+      {/* Floating Sticky Navbar with Your Logo */}
       <header className="sl-header">
         <div className="sl-header__inner">
           <a
             href="#home"
-            className="sl-brand"
+            className="sl-brand-logo-link"
+            aria-label="Sumukha Enterprise Home"
             onClick={(e) => {
               e.preventDefault();
               scrollToSection("home");
             }}
           >
-            <span className="sl-sun-icon" aria-hidden="true">
-              ☀
-            </span>
-            <span>Sumukha</span>
+            <img
+              src="/logo.png"
+              alt="Sumukha Enterprise"
+              className="sl-header-logo"
+            />
           </a>
 
           <nav className="sl-nav" aria-label="Primary navigation">
@@ -293,48 +289,153 @@ export default function SolarHome() {
             ))}
           </nav>
 
-          <button
-            type="button"
-            className="sl-btn-dark"
-            onClick={openModal}
-          >
+          <button type="button" className="sl-btn-dark" onClick={openModal}>
             Contact Us
           </button>
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Modern Animated Graphic Hero Section */}
       <section
         id="home"
         ref={(el) => (sectionRefs.current.home = el)}
         className="sl-hero"
       >
-        <div className="sl-container">
-          <h1 className="sl-hero__title reveal is-visible">
-            Home Solar That Shows You
-            <br />
-            Exactly What You Save
-          </h1>
+        <div className="sl-hero-bg-grid" aria-hidden="true" />
+        <div className="sl-hero-orb sl-hero-orb--one" aria-hidden="true" />
+        <div className="sl-hero-orb sl-hero-orb--two" aria-hidden="true" />
 
-          <div className="sl-hero__visual reveal is-visible">
-            <img
-              src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85"
-              alt="Modern solar-powered home"
-              className="sl-hero__img"
-            />
-            <div className="sl-hero__fade" />
-            <div className="sl-hero__chip sl-hero__chip--left">
-              <span className="sl-dot-orange" />
-              <div>
-                <strong>4.47 kW</strong>
-                <small>Live Solar Output</small>
-              </div>
+        <div className="sl-container sl-hero-layout">
+          {/* Left Copy */}
+          <div className="sl-hero-copy reveal is-visible">
+            <div className="sl-hero-pill">
+              <span className="sl-dot-orange sl-pulse-dot" />
+              <span>Smart Rooftop Solar EPC · PM Surya Ghar</span>
             </div>
-            <div className="sl-hero__chip sl-hero__chip--right">
-              <span className="sl-dot-green" />
-              <div>
-                <strong>91%</strong>
-                <small>Self-Powered Today</small>
+
+            <h1 className="sl-hero__title">
+              Home Solar That Shows You{" "}
+              <span className="sl-text-orange">Exactly What You Save</span>
+            </h1>
+
+            <p className="sl-hero__desc">
+              Turn your rooftop into a clean, intelligent 25-year power plant
+              with real-time monitoring, zero-leak installation, and up to
+              ₹78,000 subsidy support.
+            </p>
+
+            <div className="sl-hero-actions">
+              <button
+                type="button"
+                className="sl-btn-orange sl-btn-orange--inline"
+                onClick={openModal}
+              >
+                Get Free Solar Plan →
+              </button>
+              <button
+                type="button"
+                className="sl-btn-outline"
+                onClick={() => scrollToSection("dashboard")}
+              >
+                Explore Dashboard
+              </button>
+            </div>
+          </div>
+
+          {/* Right Animated Vector Graphic Stage */}
+          <div className="sl-hero-stage reveal is-visible">
+            <div className="sl-graphic-card">
+              {/* Rotating Orbit Rings */}
+              <div className="sl-orbit sl-orbit--outer" aria-hidden="true" />
+              <div className="sl-orbit sl-orbit--inner" aria-hidden="true" />
+
+              {/* Center Glowing Solar Core */}
+              <div className="sl-solar-core">
+                <span className="sl-solar-core__sun" aria-hidden="true">
+                  ☀
+                </span>
+                <strong>4.47 kW</strong>
+                <small>Generating Live</small>
+              </div>
+
+              {/* Animated SVG Energy Flow Lines */}
+              <svg
+                className="sl-flow-svg"
+                viewBox="0 0 400 340"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M200 170 L95 78"
+                  stroke="url(#gradOrange)"
+                  strokeWidth="3"
+                  strokeDasharray="8 8"
+                  className="sl-dash-anim"
+                />
+                <path
+                  d="M200 170 L308 82"
+                  stroke="url(#gradGreen)"
+                  strokeWidth="3"
+                  strokeDasharray="8 8"
+                  className="sl-dash-anim-reverse"
+                />
+                <path
+                  d="M200 170 L105 268"
+                  stroke="url(#gradGreen)"
+                  strokeWidth="3"
+                  strokeDasharray="8 8"
+                  className="sl-dash-anim"
+                />
+                <path
+                  d="M200 170 L300 264"
+                  stroke="url(#gradOrange)"
+                  strokeWidth="3"
+                  strokeDasharray="8 8"
+                  className="sl-dash-anim-reverse"
+                />
+                <defs>
+                  <linearGradient id="gradOrange" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#ff6b1a" />
+                    <stop offset="100%" stopColor="#ffb37a" />
+                  </linearGradient>
+                  <linearGradient id="gradGreen" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#22c55e" />
+                    <stop offset="100%" stopColor="#86efac" />
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              {/* Floating Graphic Nodes */}
+              <div className="sl-node sl-node--tl">
+                <span className="sl-dot-orange" />
+                <div>
+                  <strong>91%</strong>
+                  <small>Self-Powered</small>
+                </div>
+              </div>
+
+              <div className="sl-node sl-node--tr">
+                <span className="sl-dot-green" />
+                <div>
+                  <strong>86%</strong>
+                  <small>Battery Full</small>
+                </div>
+              </div>
+
+              <div className="sl-node sl-node--bl">
+                <span className="sl-dot-green" />
+                <div>
+                  <strong>₹78,000</strong>
+                  <small>Max Subsidy</small>
+                </div>
+              </div>
+
+              <div className="sl-node sl-node--br">
+                <span className="sl-dot-orange" />
+                <div>
+                  <strong>25 Yrs</strong>
+                  <small>Warranty</small>
+                </div>
               </div>
             </div>
           </div>
@@ -754,10 +855,11 @@ export default function SolarHome() {
       <footer className="sl-footer">
         <div className="sl-container sl-footer__inner">
           <div className="sl-footer__left">
-            <div className="sl-brand sl-brand--light">
-              <span className="sl-sun-icon">☀</span>
-              <span>Sumukha Enterprise</span>
-            </div>
+            <img
+              src="/logo.png"
+              alt="Sumukha Enterprise"
+              className="sl-footer-logo"
+            />
             <h2>
               Good things come
               <br />
