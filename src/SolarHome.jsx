@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+
 import "./App.css";
 
 const API_BASE_URL = (
@@ -156,7 +157,8 @@ const FAQS = [
   },
 ];
 
-export default function SolarHome() {
+export default function SolarHome({ onOpenPrivacy }) {
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
@@ -858,6 +860,23 @@ export default function SolarHome() {
               © {new Date().getFullYear()} Sumukha Enterprise. All rights
               reserved.
             </small>
+            <p style={{ marginTop: "8px" }}>
+  <a
+    href="/privacy-policy"
+    onClick={(e) => {
+      if (onOpenPrivacy) {
+        e.preventDefault();
+        onOpenPrivacy();
+      }
+    }}
+    style={{ color: "#93c5fd", textDecoration: "underline" }}
+  >
+    Privacy Policy
+  </a>
+</p>
+
+ 
+
           </div>
         </div>
       </footer>
